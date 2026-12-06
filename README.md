@@ -1,4 +1,4 @@
-# AA Install Source Fix
+# AA Install Source Fix - LSPosed / Vector Module
 
 An LSPosed / Vector module that stops Android Auto from asking who installed an app.
 
@@ -17,21 +17,21 @@ pm.getInstallSourceInfo(pkg).getInitiatingPackageName()  // must be com.google.a
 ```
 
 That package exists on Pixel and Samsung firmware. Xiaomi, and a fair few other Chinese ROMs, ship
-`com.android.packageinstaller` and `com.miui.packageinstaller` instead — so on those phones every
+`com.android.packageinstaller` and `com.miui.packageinstaller` instead, so on those phones every
 sideload is refused no matter how you installed it. Morphe's "install as Play Store", KingInstaller,
 Shizuku, `adb install -i`, InstallerX: all of them produce the same result, because they can only
 write the *installer* field, and Android Auto reads the *initiator* field, which no `pm` flag can set.
 
 The usual workaround is to put a package literally named `com.google.android.packageinstaller` on
 the phone so the install record looks right. It works, but you are now carrying an impostor Google
-package that HyperOS security, Play Protect and various banking apps are entitled to dislike — and
-in practice they delete it.
+package that HyperOS security, Play Protect and various banking apps are entitled to dislike, and in
+practice they delete it.
 
 This module takes the other route.
 
 ## What it does
 
-Inside `com.google.android.projection.gearhead` — and only there — it rewrites the answers:
+Inside `com.google.android.projection.gearhead`, and only there, it rewrites the answers:
 
 | API | What Android Auto now sees |
 |---|---|
@@ -46,7 +46,7 @@ it through if it is already one of the two strings Android Auto accepts. Only ge
 rewritten.
 
 Nothing is patched on disk. Android Auto's obfuscated classes are never referenced, so an app update
-cannot break the module by renaming things — the only thing that would break it is Google changing
+cannot break the module by renaming things. The only thing that would break it is Google changing
 which API they consult.
 
 ## Requirements
@@ -55,14 +55,14 @@ which API they consult.
   against SDK 36)
 - LSPosed (JingMatrix fork works), Vector, or any runtime that supports the modern `libxposed` API
   (API 101+, target 102)
-- Root — this is a framework hook, it needs Zygisk/KernelSU-style injection
+- Root. This is a framework hook, it needs Zygisk/KernelSU-style injection
 - Scope is fixed in the APK (`staticScope=true`): `com.google.android.projection.gearhead`
 
 ## Install
 
 1. Install the APK from [Releases](../../releases).
 2. Enable it in LSPosed / Vector. The scope is already correct, so there is nothing to tick.
-3. Force-stop Android Auto once, or just wait for the next start — the hook is installed when the
+3. Force-stop Android Auto once, or just wait for the next start. The hook is installed when the
    process loads.
 
 ## Checking that it is working
@@ -85,7 +85,7 @@ for a car session.
 Worth being straight about, because it saves time:
 
 - **It does not make Android Auto accept apps that are not car apps.** Android Auto independently
-  validates what an app declares — you will still see `CAR.VALIDATOR: Package DENIED; Uses for MEDIA
+  validates what an app declares. You will still see `CAR.VALIDATOR: Package DENIED; Uses for MEDIA
   not defined [some.app]` for apps that lack the right manifest entries. This module only removes the
   install-source objection; it cannot invent car capabilities.
 - **It does not change any APK's signature.** A patched build still cannot update over the Play
@@ -99,7 +99,7 @@ Worth being straight about, because it saves time:
 
 Every hook is request-response: it runs the real method, compares the result against a two-element
 array, and returns. There is no polling, no timer, no service, no wake lock, and nothing runs at all
-while Android Auto is closed — the module lives inside AA's process and dies with it. Logging is
+while Android Auto is closed. The module lives inside AA's process and dies with it. Logging is
 capped in code (12 lines per getter, 60 for the query hook), so it cannot become a background writer.
 The APK is about 17 KB.
 
@@ -111,7 +111,7 @@ existing install record either way.
 
 ## Building
 
-No Gradle needed — `build.sh` runs `javac`, `d8`, `aapt2`, `zipalign` and `apksigner` directly:
+No Gradle needed. `build.sh` runs `javac`, `d8`, `aapt2`, `zipalign` and `apksigner` directly:
 
 ```bash
 export JAVA_HOME="/path/to/jdk-21"
@@ -124,8 +124,7 @@ The module's own source is one file: `module/src/com/forsigh/aahook/Module.java`
 
 ## Credits and licence
 
-Built on the [libxposed API](https://github.com/libxposed/api) used by LSPosed and Vector. The idea —
-delete the check instead of satisfying it — comes from the older practice of planting a fake
-`com.google.android.packageinstaller`; this is the same outcome without the impostor package.
+Built on the [libxposed API](https://github.com/libxposed/api) used by LSPosed and Vector. The idea of deleting the check instead of satisfying it comes from the older practice of planting a
+fake `com.google.android.packageinstaller`. This is the same outcome without the impostor package.
 
 MIT. Do what you like with it, no warranty.
