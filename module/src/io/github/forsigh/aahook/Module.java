@@ -1,4 +1,4 @@
-package com.forsigh.aahook;
+package io.github.forsigh.aahook;
 
 import android.content.pm.PackageManager;
 import android.util.Log;

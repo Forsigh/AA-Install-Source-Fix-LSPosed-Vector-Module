@@ -1,0 +1,1 @@
+Android Auto ignores sideloaded car apps on ROMs without Google's installer. This module answers the install-source question inside AA's own process, so those apps appear without a fake Google package, without touching the system partition.

@@ -120,7 +120,8 @@ export ANDROID_HOME="/path/to/android-sdk"
 ```
 
 You need `libs/libxposed-api.jar` (from the libxposed API project) and your own keystore in `keys/`.
-The module's own source is one file: `module/src/com/forsigh/aahook/Module.java`.
+Set `AAHOOK_KS_PASS` to that keystore's password; `build.sh` generates a fresh keystore if none exists.
+The module's own source is one file: `module/src/io/github/forsigh/aahook/Module.java`.
 
 ## Credits and licence
 
